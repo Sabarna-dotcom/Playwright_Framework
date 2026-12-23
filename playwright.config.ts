@@ -15,10 +15,18 @@ export default defineConfig({
 
     workers: process.env.CI ? 2 : undefined,
 
+
     reporter: [
         ['list'],
-        ['html', { open: 'never' }]
+        ['html', {
+            outputFolder: 'playwright-report',
+            open: 'never'
+        }],
+        ['allure-playwright', {
+            resultsDir: 'allure-results'
+        }]
     ],
+
 
     use: {
         baseURL: process.env.BASE_URL || 'http://localhost:3000',
