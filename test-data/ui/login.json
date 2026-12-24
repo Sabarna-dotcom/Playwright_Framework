@@ -1,0 +1,27 @@
+
+{
+  "validLogin": [
+    {
+      "scenario": "Login with valid credentials",
+      "emailEnv": "UI_TEST_USER_EMAIL",
+      "passwordEnv": "UI_TEST_USER_PASSWORD"
+    }
+  ],
+  "invalidLogin": [
+    {
+      "scenario": "Invalid email and password",
+      "email": "invalid@example.com",
+      "password": "WrongPassword123"
+    },
+    {
+      "scenario": "Invalid email",
+      "email": "invalid@example.com",
+      "password": "ValidPassword123"
+    },
+    {
+      "scenario": "Invalid password",
+      "email": "test@example.com",
+      "password": "WrongPassword123"
+    }
+  ]
+}

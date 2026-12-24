@@ -5,55 +5,51 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 export default defineConfig({
-    testDir: './tests',
+  testDir: './tests',
 
-    fullyParallel: true,
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 2 : undefined,
 
-    forbidOnly: !!process.env.CI,
+  reporter: [
+    ['list'],
+    ['html', {
+      outputFolder: 'playwright-report',
+      open: 'never',
+    }],
+    ['allure-playwright', {
+      resultsDir: 'allure-results',
+    }],
+  ],
 
-    retries: process.env.CI ? 2 : 0,
+  timeout: 30_000,
+  expect: {
+    timeout: 10_000,
+  },
 
-    workers: process.env.CI ? 2 : undefined,
+  use: {
+    baseURL: process.env.UI_BASE_URL,
+    headless: process.env.HEADLESS !== 'false',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+    actionTimeout: 10_000,
+    navigationTimeout: 30_000,
+  },
 
-
-    reporter: [
-        ['list'],
-        ['html', {
-            outputFolder: 'playwright-report',
-            open: 'never'
-        }],
-        ['allure-playwright', {
-            resultsDir: 'allure-results'
-        }]
-    ],
-
-
-    use: {
-        baseURL: process.env.BASE_URL || 'http://localhost:3000',
-
-        trace: 'retain-on-failure',
-
-        screenshot: 'only-on-failure',
-
-        video: 'retain-on-failure',
-
-        actionTimeout: 10000,
-
-        navigationTimeout: 30000
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
     },
-
-    projects: [
-        {
-            name: 'chromium',
-            use: { ...devices['Desktop Chrome'] }
-        },
-        {
-            name: 'firefox',
-            use: { ...devices['Desktop Firefox'] }
-        },
-        {
-            name: 'webkit',
-            use: { ...devices['Desktop Safari'] }
-        }
-    ]
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+    },
+  ],
 });
