@@ -1,4 +1,4 @@
-import { chromium } from '@playwright/test';
+import { request } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
@@ -13,36 +13,38 @@ async function globalSetup(): Promise<void> {
   console.log('\n========== GLOBAL SETUP STARTED ==========');
 
   const environment = loadEnvironmentConfig();
-  const browser = await chromium.launch({ headless: true });
+  const apiContext = await request.newContext();
 
   try {
-    const page = await browser.newPage();
-    const response = await page.goto(environment.UI_BASE_URL, {
-      waitUntil: 'domcontentloaded',
+    const response = await apiContext.get(environment.UI_BASE_URL, {
       timeout: 30_000,
     });
 
-    if (!response || !response.ok()) {
+    if (!response.ok()) {
       throw new Error(
         'Application health check failed. HTTP status: ' +
-          String(response?.status()),
+          String(response.status()),
       );
     }
 
     await mkdir(path.dirname(GLOBAL_SETUP_MARKER), { recursive: true });
     await writeFile(
       GLOBAL_SETUP_MARKER,
-      JSON.stringify({
-        status: 'PASSED',
-        checkedAt: new Date().toISOString(),
-        url: environment.UI_BASE_URL,
-      }, null, 2),
+      JSON.stringify(
+        {
+          status: 'PASSED',
+          checkedAt: new Date().toISOString(),
+          url: environment.UI_BASE_URL,
+        },
+        null,
+        2,
+      ),
       'utf8',
     );
 
     console.log('Application health check successful.');
   } finally {
-    await browser.close();
+    await apiContext.dispose();
   }
 
   console.log('========== GLOBAL SETUP FINISHED ==========\n');
