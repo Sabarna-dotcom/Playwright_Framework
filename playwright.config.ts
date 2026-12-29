@@ -6,6 +6,20 @@ dotenv.config();
 
 const environment = loadEnvironmentConfig();
 
+// Firefox and WebKit execute deterministic framework tests only. The full
+// UI suite uses Chromium to reduce parallel traffic against the shared public
+// demo application.
+const crossBrowserFrameworkTests = [
+  '**/advanced-assertions.spec.ts',
+  '**/browser-interactions.spec.ts',
+  '**/file-utils.spec.ts',
+  '**/locator-strategies.spec.ts',
+  '**/network-monitoring.spec.ts',
+  '**/options-fixture.spec.ts',
+  '**/test-isolation.spec.ts',
+  '**/types-and-errors.spec.ts',
+];
+
 export default defineConfig({
   testDir: './tests',
   outputDir: 'test-results',
@@ -13,12 +27,11 @@ export default defineConfig({
   globalSetup: './global-setup.ts',
   globalTeardown: './global-teardown.ts',
 
-  // Tests must be independently executable. Use explicit serial groups only
-  // when a scenario genuinely has an execution-order dependency.
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 2 : undefined,
+  retries: process.env.CI ? 1 : 0,
+  // The UI target is a shared public demo site; keep CI traffic predictable.
+  workers: process.env.CI ? 1 : undefined,
 
   reporter: [
     ['list'],
@@ -30,9 +43,9 @@ export default defineConfig({
     ['blob', { outputDir: 'blob-report' }],
   ],
 
-  timeout: 30_000,
+  timeout: 45_000,
   expect: {
-    timeout: 10_000,
+    timeout: 15_000,
   },
 
   use: {
@@ -41,8 +54,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
-    actionTimeout: 10_000,
-    navigationTimeout: 30_000,
+    actionTimeout: 15_000,
+    navigationTimeout: 45_000,
   },
 
   projects: [
@@ -70,12 +83,12 @@ export default defineConfig({
     },
     {
       name: 'firefox',
-      testIgnore: ['**/*.setup.ts', '**/auth-state.spec.ts'],
+      testMatch: crossBrowserFrameworkTests,
       use: { ...devices['Desktop Firefox'] },
     },
     {
       name: 'webkit',
-      testIgnore: ['**/*.setup.ts', '**/auth-state.spec.ts'],
+      testMatch: crossBrowserFrameworkTests,
       use: { ...devices['Desktop Safari'] },
     },
   ],

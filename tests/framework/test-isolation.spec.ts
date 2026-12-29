@@ -56,8 +56,13 @@ test.describe('Browser Context and Test Isolation', () => {
 
     try {
       const page = await context.newPage();
-      await page.goto('https://automationexercise.com/');
-      await expect(page).toHaveTitle(/Automation Exercise/i);
+      await page.setContent(
+        '<!doctype html><html><head><title>Isolated context</title></head><body><h1>Context is isolated</h1></body></html>',
+      );
+      await expect(page).toHaveTitle('Isolated context');
+      await expect(
+        page.getByRole('heading', { name: 'Context is isolated' }),
+      ).toBeVisible();
     } finally {
       await context.close();
     }

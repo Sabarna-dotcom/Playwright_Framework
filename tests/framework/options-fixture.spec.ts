@@ -1,8 +1,6 @@
-
 import { test, expect } from '../../fixtures/options.fixture';
 
 test.describe('Option Fixture Tests', () => {
-
   test('Verify default option fixture configuration', async ({
     configuredPage,
     appOptions,
@@ -17,11 +15,17 @@ test.describe('Option Fixture Tests', () => {
     expect(browserDetails.width).toBe(appOptions.viewport.width);
     expect(browserDetails.height).toBe(appOptions.viewport.height);
     expect(browserDetails.language).toBe(appOptions.locale);
-    expect(browserDetails.timezone).toBe(appOptions.timezoneId);
+
+    // Some browser/ICU versions report the historical alias for Kolkata.
+    const acceptedTimezones =
+      appOptions.timezoneId === 'Asia/Kolkata'
+        ? ['Asia/Kolkata', 'Asia/Calcutta']
+        : [appOptions.timezoneId];
+
+    expect(acceptedTimezones).toContain(browserDetails.timezone);
   });
 
   test.describe('Overridden Option Configuration', () => {
-
     test.use({
       appOptions: {
         baseURL: 'https://automationexercise.com',
@@ -36,7 +40,6 @@ test.describe('Option Fixture Tests', () => {
 
     test('Verify overridden option fixture configuration', async ({
       configuredPage,
-      appOptions,
     }) => {
       const browserDetails = await configuredPage.evaluate(() => ({
         width: window.innerWidth,
@@ -50,7 +53,5 @@ test.describe('Option Fixture Tests', () => {
       expect(browserDetails.language).toBe('en-GB');
       expect(browserDetails.timezone).toBe('Europe/London');
     });
-
   });
-
 });

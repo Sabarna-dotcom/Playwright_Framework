@@ -1,6 +1,5 @@
-
-import { test as base, expect } from './base.fixture';
-import { Page, ViewportSize } from '@playwright/test';
+import { test as base, expect, type Page } from './base.fixture';
+import type { ViewportSize } from '@playwright/test';
 
 interface AppOptions {
   baseURL: string;
@@ -18,12 +17,11 @@ type FrameworkOptions = {
 };
 
 export const test = base.extend<FrameworkFixtures & FrameworkOptions>({
-  // Configurable option fixture
   appOptions: [
     {
       baseURL: process.env.UI_BASE_URL || 'https://automationexercise.com',
       locale: 'en-US',
-      timezoneId: 'Asia/Calcutta',
+      timezoneId: 'Asia/Kolkata',
       viewport: {
         width: 1280,
         height: 720,
@@ -32,7 +30,6 @@ export const test = base.extend<FrameworkFixtures & FrameworkOptions>({
     { option: true },
   ],
 
-  // Browser context created using configurable options
   configuredPage: async ({ browser, appOptions }, use) => {
     const context = await browser.newContext({
       locale: appOptions.locale,
@@ -42,10 +39,18 @@ export const test = base.extend<FrameworkFixtures & FrameworkOptions>({
 
     const page = await context.newPage();
 
+    // Keep this fixture deterministic: it demonstrates context settings,
+    // rather than testing the availability of the public demo application.
+    await page.route('**/*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: '<!doctype html><html><head><title>Configured context</title></head><body>Configured context fixture</body></html>',
+      });
+    });
+
     await page.goto(appOptions.baseURL);
-
     await use(page);
-
     await context.close();
   },
 });
