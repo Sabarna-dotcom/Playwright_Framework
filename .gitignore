@@ -1,4 +1,3 @@
-
 # Dependencies
 node_modules/
 
@@ -10,12 +9,10 @@ node_modules/
 # Build output
 dist/
 
-# Playwright reports
+# Playwright reports and results
 playwright-report/
 test-results/
 blob-report/
-
-# Playwright authentication
 playwright/.auth/
 
 # Allure reports
@@ -34,5 +31,3 @@ npm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
-
-playwright/.auth/
