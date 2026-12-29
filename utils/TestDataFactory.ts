@@ -1,8 +1,11 @@
-import { faker } from '@faker-js/faker';
 import type { RegistrationData } from '../types/registration.types';
 
 export class TestDataFactory {
-  static generateRegistrationData(): RegistrationData {
+  static async generateRegistrationData(): Promise<RegistrationData> {
+    // Faker v10 is ESM-only; dynamic import keeps the existing CommonJS
+    // Playwright project configuration without lowering the Faker version.
+    const { faker } = await import('@faker-js/faker');
+
     return {
       name: faker.person.fullName(),
       email: 'test_' + faker.string.uuid() + '@example.com',
