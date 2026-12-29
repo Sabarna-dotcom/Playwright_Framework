@@ -1,0 +1,8 @@
+
+{
+  "validRegistration": {
+    "scenario": "Register a new user",
+    "country": "India",
+    "gender": "Mr"
+  }
+}
