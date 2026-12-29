@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist-cucumber"
+  },
+  "include": [
+    "api/**/*.ts",
+    "config/environment.ts",
+    "config/database.environment.ts",
+    "database/**/*.ts",
+    "features/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "dist-cucumber",
+    "playwright-report",
+    "allure-report"
+  ]
+}

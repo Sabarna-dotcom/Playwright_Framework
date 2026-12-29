@@ -1,7 +1,7 @@
 {
   "name": "playwright_e2e_framework",
   "version": "1.0.0",
-  "description": "Reusable Playwright TypeScript frontend automation framework",
+  "description": "Reusable Playwright, Cucumber API and database demonstration automation framework",
   "main": "index.js",
   "scripts": {
     "test": "playwright test --project=chromium --project=firefox --project=webkit",
@@ -22,9 +22,19 @@
     "typecheck": "tsc --noEmit",
     "report": "playwright show-report",
     "report:allure": "allure generate allure-results --clean -o allure-report",
-    "report:allure:open": "allure open allure-report"
+    "report:allure:open": "allure open allure-report",
+    "test:accessibility": "playwright test tests/accessibility --project=chromium",
+    "test:api": "npm run build:cucumber && cucumber-js --config cucumber.api.cjs",
+    "test:db:demo": "npm run build:cucumber && cucumber-js --config cucumber.database.cjs",
+    "build:cucumber": "tsc -p tsconfig.cucumber.json"
   },
-  "keywords": ["playwright", "typescript", "automation", "e2e", "testing"],
+  "keywords": [
+    "playwright",
+    "typescript",
+    "automation",
+    "e2e",
+    "testing"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
@@ -36,7 +46,8 @@
     "allure-commandline": "^2.46.2",
     "allure-playwright": "^3.16.0",
     "ts-node": "^10.9.2",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "@axe-core/playwright": "4.14.1"
   },
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
