@@ -1,5 +1,5 @@
-import { test as base, expect, type Page } from './base.fixture';
-import type { ViewportSize } from '@playwright/test';
+import { test as base, expect } from './base.fixture';
+import type { Page, ViewportSize } from '@playwright/test';
 
 interface AppOptions {
   baseURL: string;
