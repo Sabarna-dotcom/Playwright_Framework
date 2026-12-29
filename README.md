@@ -1,23 +1,34 @@
-# Playwright TypeScript Automation Framework
+# Playwright + Cucumber Automation Framework
 
-A reusable frontend end-to-end automation framework built with Playwright Test and TypeScript. The demo application is [Automation Exercise](https://automationexercise.com/).
+A reusable TypeScript automation framework covering frontend UI, accessibility, API, and a database demonstration layer.
 
 ## Technology stack
 
-- Playwright Test and TypeScript
-- Page Object Model (POM) and Component Object Model (COM)
-- Custom fixtures and dependency injection
-- JSON-driven and Faker-based test data
-- HTML, Allure, Blob and custom JSON reporting
-- GitHub Actions CI with browser matrix and sharding
+- **Frontend:** Playwright Test + TypeScript
+- **Accessibility:** `@axe-core/playwright` (axe-core)
+- **API:** Cucumber.js + TypeScript + Playwright APIRequestContext
+- **Database demonstration:** Cucumber.js + TypeScript + PostgreSQL (`pg`)
+- **Reports:** Playwright HTML/Allure/Blob/custom JSON and Cucumber JSON
+- **CI:** GitHub Actions
 
-Cucumber.js and the existing database-related dependency are retained for later API/database phases. Frontend testing uses Playwright Test directly.
+The frontend and API suites are executed in CI. The database examples are illustrative and are deliberately not run in CI because no hosted test database is configured.
+
+## Framework phases
+
+| Phase | Scope | Execution |
+|---|---|---|
+| V1.0 | Frontend automation framework and four product examples | CI |
+| V1.1 | Accessibility integration for frontend pages | CI |
+| V2.0 | Cucumber.js API automation using Playwright APIRequestContext | CI |
+| V3.0 | Cucumber.js database examples and reusable PostgreSQL connection layer | Manual demonstration only; not CI |
 
 ## Prerequisites
 
-- Node.js 22 or later
+- Node.js 22.12 or later
 - npm
 - Git
+- A reachable Restful Booker demo API for the API suite
+- A PostgreSQL database only when you intentionally run the database demonstration
 
 ## Setup
 
@@ -28,42 +39,19 @@ npm ci
 npx playwright install
 ```
 
-Copy `.env.example` to `.env` and configure values:
+Copy `.env.example` to `.env` and adjust the values as needed. Never commit `.env`, credentials, or Playwright authentication state.
 
-- `UI_BASE_URL`: frontend application URL
-- `API_BASE_URL`: demo API URL for later phases
-- `HEADLESS`: set to `false` for visible browser execution
-- `UI_TEST_USER_EMAIL` and `UI_TEST_USER_PASSWORD`: required only for authenticated-project execution
-
-Never commit `.env` or authentication state.
-
-## Common commands
+## Frontend commands
 
 ```bash
-# Default test run: unauthenticated tests on Chromium, Firefox and WebKit
+# Existing Playwright suites
 npm test
-
-# All configured projects, including authenticated project (requires credentials)
-npm run test:all
-
-# Framework and business suites
-npm run test:framework
-npm run test:framework:all
 npm run test:ui
 npm run test:business
+npm run test:framework
 
-# Individual browsers
-npm run test:chromium
-npm run test:firefox
-npm run test:webkit
-
-# Authenticated project (requires UI_TEST_USER_EMAIL and UI_TEST_USER_PASSWORD)
-npm run test:auth
-
-# Tag-based execution
-npm run test:smoke
-npm run test:regression
-npm run test:sanity
+# Accessibility examples only
+npm run test:accessibility
 
 # TypeScript validation
 npm run typecheck
@@ -74,82 +62,105 @@ npm run report:allure
 npm run report:allure:open
 ```
 
-## Business UI examples
+## V1.1 — Accessibility testing
 
-The initial business suite intentionally stays small and demonstrates four product journeys against Automation Exercise:
+Accessibility is integrated into the existing Playwright fixture system through `AccessibilityUtils` and the `accessibility` fixture.
 
-1. Verify that the product catalog is displayed.
-2. Open the first product and verify its details.
-3. Search for a product by name and verify the matching results.
-4. Search for a product that does not exist and verify that no product cards are returned.
+The reusable utility:
 
-Run only these examples with `npm run test:business`. The tests use the existing `appPage` fixture and `ProductsPage` page object; no additional framework layer is introduced.
+- Runs axe against the current Playwright page.
+- Uses WCAG 2.0 and WCAG 2.1 Level A/AA tags by default.
+- Produces structured findings containing rule, impact, help URL and affected targets.
+- Attaches an accessibility JSON report to the Playwright test result.
+- Exposes an assertion helper for projects that choose to make zero violations a release gate.
 
-## Parallel execution and sharding
+The sample suite scans the Automation Exercise homepage and Products page and attaches findings to the report. Those scans are informational baselines because the demo application is third-party and is not maintained by this repository. A separate controlled accessible HTML fixture verifies that the configured WCAG scan can pass cleanly.
 
-Playwright uses isolated browser contexts per test. The configuration enables parallel execution for independent tests.
+Automated scans cannot identify every accessibility issue. Keyboard-only, screen-reader, and manual accessibility assessment remain necessary.
 
-```bash
-npx playwright test --project=chromium --workers=1
-npx playwright test --project=chromium --workers=4
-npx playwright test --project=chromium --shard=1/2
-npx playwright test --project=chromium --shard=2/2
-```
+## V2.0 — API automation with Cucumber.js
 
-Use serial groups only when execution order is genuinely required. Avoid sharing mutable accounts, carts or records across parallel tests.
+API tests use Cucumber.js for Gherkin scenarios and Playwright's `APIRequestContext` for HTTP requests. The API layer is kept separate from the frontend Playwright Test fixtures.
 
-## Retry demonstration
-
-The deliberate retry demonstration is skipped in normal runs so the default suite does not intentionally fail.
-
-Bash:
-
-```bash
-RUN_RETRY_DEMO=true npx playwright test tests/framework/retry-mechanism.spec.ts --project=chromium --retries=2 --workers=1
-```
-
-PowerShell:
-
-```powershell
-$env:RUN_RETRY_DEMO='true'
-npx playwright test tests/framework/retry-mechanism.spec.ts --project=chromium --retries=2 --workers=1
-Remove-Item Env:RUN_RETRY_DEMO
-```
-
-## Authentication project
-
-The `chromium-authenticated` project depends on the `setup` project. The setup project logs in and writes `playwright/.auth/user.json`; the authenticated project consumes that state. The file is ignored by Git.
-
-Configure the two UI test credentials in `.env` locally or repository Actions secrets in CI.
-
-## Reports and artifacts
-
-- HTML report: `playwright-report/`
-- Allure results: `allure-results/`
-- Blob reports for sharding: `blob-report/`
-- Custom JSON summary: `test-results/custom-report.json`
-- Failure screenshots, videos and traces: `test-results/`
-
-## CI
-
-GitHub Actions runs TypeScript validation and a browser/shard matrix on pushes, pull requests and manual runs. The authenticated project can be enabled from a manual workflow run when the repository secrets are configured.
-
-## Project structure
+### API structure
 
 ```text
-config/        Environment configuration
-components/    Reusable page components
-fixtures/      Custom Playwright fixtures
-pages/         Page Object Model classes
-reporters/     Custom reporters
-test-data/     Static test data
-tests/         Framework and UI test suites
-types/         Shared TypeScript models and enums
-utils/         Shared utilities and helpers
+api/
+  ApiClient.ts
+features/
+  api/
+    booking.feature
+    support/
+      steps.ts
+cucumber.api.cjs
 ```
 
-## Version 1.0 release notes
+The examples against [Restful Booker](https://restful-booker.herokuapp.com/apidoc/index.html) demonstrate:
 
-Version 1.0 focuses on reusable frontend framework infrastructure: configuration, POM/COM, fixtures, authentication state, locator strategies, browser interactions, assertions, test isolation, network monitoring, typed test data, reporting, sharding and CI.
+1. Retrieving booking identifiers.
+2. Creating a booking and retrieving it.
+3. Authenticating with the public demo account and updating a booking.
 
-The business UI examples are maintained separately under `tests/ui`, starting with a small product catalog, details and search suite.
+Run the API suite:
+
+```bash
+npm run test:api
+```
+
+The API suite runs as a separate GitHub Actions job. Its Cucumber JSON report is uploaded as a workflow artifact.
+
+API configuration uses `API_BASE_URL`, `API_TEST_USERNAME`, and `API_TEST_PASSWORD`. The default demo credentials are public Restful Booker sample credentials, not production credentials. Replace them when targeting another API environment.
+
+## V3.0 — Database automation demonstration
+
+The database layer demonstrates how database scenarios can use the same Cucumber.js and TypeScript approach as the API layer. PostgreSQL is used because the repository already includes the `pg` client dependency.
+
+### Database structure
+
+```text
+config/
+  database.environment.ts
+database/
+  PostgresClient.ts
+features/
+  database/
+    demo-database.feature
+    support/
+      steps.ts
+cucumber.database.cjs
+```
+
+The demonstration includes:
+
+- Environment-based PostgreSQL connection settings.
+- A reusable connection pool and parameter-ready query method.
+- A sample Cucumber feature and TypeScript step definition.
+- A basic connectivity query (`SELECT 1 AS result`).
+
+There is no hosted database configured in this project. The connection settings in `.env.example` are placeholders and must be replaced with a real test database before running the example.
+
+**Database scenarios are intentionally excluded from all normal commands and GitHub Actions workflows.** They are not CI-tested and do not require Docker. Run the demonstration explicitly, after configuring a reachable PostgreSQL database:
+
+```bash
+npm run test:db:demo
+```
+
+This command is opt-in and should not be used in CI until a dedicated hosted test database and credentials are available.
+
+## CI execution
+
+GitHub Actions performs:
+
+1. TypeScript validation across frontend, accessibility, API and database demonstration TypeScript files.
+2. npm dependency audit.
+3. Playwright tests on the configured browser matrix (the full UI suite on Chromium and the deterministic framework subset on Firefox/WebKit).
+4. Cucumber API scenarios against the Restful Booker demo service.
+5. Playwright and Cucumber report artifact uploads.
+
+The PostgreSQL demonstration suite is never invoked by CI. TypeScript validation checks its source, but no database connection is attempted.
+
+## Existing framework capabilities
+
+The V1.0 frontend foundation remains in place: POM, COM, custom fixtures, authentication state, locator strategies, browser interactions, assertions, isolation, retries, typed test data, logging, network utilities, reporting, sharding and CI.
+
+Business UI examples remain deliberately small under `tests/ui`; the framework roadmap is focused on reusable automation capabilities rather than increasing the number of business test cases.

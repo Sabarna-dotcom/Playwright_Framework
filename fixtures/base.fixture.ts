@@ -5,6 +5,7 @@ import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
 import { Logger } from '../utils/Logger';
 import { CommonUtils } from '../utils/CommonUtils';
+import { AccessibilityUtils } from '../utils/accessibility/AccessibilityUtils';
 
 type FrameworkFixtures = {
   appPage: Page;
@@ -14,6 +15,7 @@ type FrameworkFixtures = {
   footer: Footer;
   logger: Logger;
   commonUtils: CommonUtils;
+  accessibility: AccessibilityUtils;
 };
 
 export const test = base.extend<FrameworkFixtures>({
@@ -44,6 +46,10 @@ export const test = base.extend<FrameworkFixtures>({
 
   commonUtils: async ({ appPage }, use) => {
     await use(new CommonUtils(appPage));
+  },
+
+  accessibility: async ({ appPage }, use) => {
+    await use(new AccessibilityUtils(appPage));
   },
 });
 

@@ -31,3 +31,8 @@ npm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Cucumber reports
+reports/cucumber/*.json
+reports/cucumber/*.html
+!reports/cucumber/.gitkeep

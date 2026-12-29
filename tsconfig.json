@@ -12,7 +12,9 @@
     "outDir": "dist",
     "rootDir": ".",
     "resolveJsonModule": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
   "include": [
     "global-setup.ts",
@@ -25,7 +27,15 @@
     "utils/**/*.ts",
     "types/**/*.ts",
     "reporters/**/*.ts",
-    "tests/**/*.ts"
+    "tests/**/*.ts",
+    "api/**/*.ts",
+    "database/**/*.ts",
+    "features/**/*.ts"
   ],
-  "exclude": ["node_modules", "dist", "playwright-report", "allure-report"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "playwright-report",
+    "allure-report"
+  ]
 }
