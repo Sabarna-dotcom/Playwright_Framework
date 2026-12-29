@@ -9,6 +9,7 @@
     "test:framework": "playwright test tests/framework --project=chromium",
     "test:framework:all": "playwright test tests/framework --project=chromium --project=firefox --project=webkit",
     "test:ui": "playwright test tests/ui --project=chromium",
+    "test:business": "playwright test tests/ui/products.spec.ts --project=chromium",
     "test:chromium": "playwright test --project=chromium",
     "test:firefox": "playwright test --project=firefox",
     "test:webkit": "playwright test --project=webkit",

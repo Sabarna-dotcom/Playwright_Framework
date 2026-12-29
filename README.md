@@ -50,6 +50,7 @@ npm run test:all
 npm run test:framework
 npm run test:framework:all
 npm run test:ui
+npm run test:business
 
 # Individual browsers
 npm run test:chromium
@@ -72,6 +73,17 @@ npm run report
 npm run report:allure
 npm run report:allure:open
 ```
+
+## Business UI examples
+
+The initial business suite intentionally stays small and demonstrates four product journeys against Automation Exercise:
+
+1. Verify that the product catalog is displayed.
+2. Open the first product and verify its details.
+3. Search for a product by name and verify the matching results.
+4. Search for a product that does not exist and verify that no product cards are returned.
+
+Run only these examples with `npm run test:business`. The tests use the existing `appPage` fixture and `ProductsPage` page object; no additional framework layer is introduced.
 
 ## Parallel execution and sharding
 
@@ -138,4 +150,6 @@ utils/         Shared utilities and helpers
 
 ## Version 1.0 release notes
 
-Version 1.0 focuses on reusable frontend framework infrastructure: configuration, POM/COM, fixtures, authentication state, locator strategies, browser interactions, assertions, test isolation, network monitoring, typed test data, reporting, sharding and CI. Business test coverage will grow separately under `tests/ui`.
+Version 1.0 focuses on reusable frontend framework infrastructure: configuration, POM/COM, fixtures, authentication state, locator strategies, browser interactions, assertions, test isolation, network monitoring, typed test data, reporting, sharding and CI.
+
+The business UI examples are maintained separately under `tests/ui`, starting with a small product catalog, details and search suite.
