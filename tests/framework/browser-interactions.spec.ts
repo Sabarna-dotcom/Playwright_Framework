@@ -5,13 +5,13 @@ test.describe('Browser Interaction Coverage', () => {
   test('Fill inputs, select dropdowns, check checkboxes and radio buttons', async ({
     page,
   }) => {
-    await page.setContent(`
-      <label for="email">Email</label><input id="email" />
-      <label for="country">Country</label>
-      <select id="country"><option value="in">India</option><option value="uk">UK</option></select>
-      <label><input type="checkbox" id="terms" /> Accept terms</label>
-      <label><input type="radio" name="plan" value="standard" /> Standard</label>
-    `);
+    await page.setContent(
+      '<label for="email">Email</label><input id="email" />' +
+      '<label for="country">Country</label>' +
+      '<select id="country"><option value="in">India</option><option value="uk">UK</option></select>' +
+      '<label><input type="checkbox" id="terms" /> Accept terms</label>' +
+      '<label><input type="radio" name="plan" value="standard" /> Standard</label>',
+    );
 
     await page.getByLabel('Email').fill('tester@example.com');
     await page.getByLabel('Country').selectOption('in');
@@ -25,11 +25,10 @@ test.describe('Browser Interaction Coverage', () => {
   });
 
   test('Hover and keyboard interactions', async ({ page }) => {
-    await page.setContent(`
-      <div id="hover-target" onmouseenter="document.querySelector('#hover-result').textContent='Hovered'">Move mouse here</div>
-      <p id="hover-result">Not hovered</p>
-      <input id="keyboard" value="Playwright" />
-    `);
+    await page.setContent(
+      '<div id="hover-target" onmouseenter="document.querySelector(\'#hover-result\').textContent=\'Hovered\'">Move mouse here</div>' +
+      '<p id="hover-result">Not hovered</p><input id="keyboard" value="Playwright" />',
+    );
 
     await page.locator('#hover-target').hover();
     await expect(page.locator('#hover-result')).toHaveText('Hovered');
@@ -64,9 +63,7 @@ test.describe('Browser Interaction Coverage', () => {
   });
 
   test('Upload a file', async ({ page }) => {
-    await page.setContent(
-      '<input type="file" id="attachment" /><output id="file-name"></output>',
-    );
+    await page.setContent('<input type="file" id="attachment" />');
 
     await page.locator('#attachment').setInputFiles({
       name: 'sample.txt',
@@ -93,12 +90,16 @@ test.describe('Browser Interaction Coverage', () => {
 
   test('Open and validate a new tab', async ({ page }) => {
     await page.setContent(
-      '<a href="data:text/html,%3Ctitle%3EChild%20tab%3C/title%3E%3Cp%3EOpened%3C/p%3E" target="_blank">Open tab</a>',
+      '<button id="open-child" type="button" onclick="window.open(\'about:blank\', \'playwrightFrameworkChild\')">Open child tab</button>',
     );
 
     const popupPromise = page.waitForEvent('popup');
-    await page.getByRole('link', { name: 'Open tab' }).click();
+    await page.getByRole('button', { name: 'Open child tab' }).click();
     const popup = await popupPromise;
+
+    await popup.setContent(
+      '<!doctype html><html><head><title>Child tab</title></head><body><p>Opened</p></body></html>',
+    );
 
     await expect(popup).toHaveTitle('Child tab');
     await expect(popup.locator('body')).toContainText('Opened');
@@ -106,37 +107,53 @@ test.describe('Browser Interaction Coverage', () => {
   });
 
   test('Drag an element and drop it into a target', async ({ page }) => {
-    await page.setContent(`
-      <div id="source" draggable="true">Drag me</div>
-      <div id="target" ondragover="event.preventDefault()" ondrop="event.preventDefault(); this.textContent='Dropped'">Drop here</div>
-    `);
+    await page.setContent(
+      '<div id="source" draggable="true">Drag me</div>' +
+      '<div id="target" ondragover="event.preventDefault()" ondrop="event.preventDefault(); this.textContent=\'Dropped\'">Drop here</div>',
+    );
 
     await page.locator('#source').dragTo(page.locator('#target'));
     await expect(page.locator('#target')).toHaveText('Dropped');
   });
 
   test('Browser back and forward navigation', async ({ page }) => {
-    await page.setContent('<a href="data:text/html,%3Ch1%3ESecond%20page%3C/h1%3E">Go to second page</a>');
+    // Serve both pages locally so browser history does not depend on external
+    // websites or data: URL navigation support.
+    await page.route('https://framework.test/**', async (route) => {
+      const pathname = new URL(route.request().url()).pathname;
+      const body =
+        pathname === '/page-one'
+          ? '<!doctype html><html><body><h1>First page</h1><a href="/page-two">Go to second page</a></body></html>'
+          : '<!doctype html><html><body><h1>Second page</h1><a href="/page-one">Go to first page</a></body></html>';
+
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body,
+      });
+    });
+
+    await page.goto('https://framework.test/page-one');
     await page.getByRole('link', { name: 'Go to second page' }).click();
+    await expect(page).toHaveURL('https://framework.test/page-two');
     await expect(page.locator('h1')).toHaveText('Second page');
 
     await page.goBack();
-    await expect(page.getByRole('link', { name: 'Go to second page' })).toBeVisible();
+    await expect(page).toHaveURL('https://framework.test/page-one');
+    await expect(page.locator('h1')).toHaveText('First page');
 
     await page.goForward();
+    await expect(page).toHaveURL('https://framework.test/page-two');
     await expect(page.locator('h1')).toHaveText('Second page');
   });
 
   test('Locate and interact with an element inside Shadow DOM', async ({
     page,
   }) => {
-    await page.setContent(`
-      <div id="shadow-host"></div>
-      <script>
-        const root = document.querySelector('#shadow-host').attachShadow({ mode: 'open' });
-        root.innerHTML = '<button id="shadow-action">Shadow action</button>';
-      </script>
-    `);
+    await page.setContent(
+      '<div id="shadow-host"></div>' +
+      '<script>const root = document.querySelector(\'#shadow-host\').attachShadow({mode: \'open\'}); root.innerHTML = \'<button id="shadow-action">Shadow action</button>\';</script>',
+    );
 
     await page.getByRole('button', { name: 'Shadow action' }).click();
     await expect(
