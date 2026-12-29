@@ -107,7 +107,7 @@ Run the API suite:
 npm run test:api
 ```
 
-The API suite runs as a separate GitHub Actions job. Its Cucumber JSON report is uploaded as a workflow artifact.
+The TypeScript support files are compiled to the ignored `dist-cucumber/` directory before Cucumber loads them. This avoids coupling Cucumber execution to a just-in-time TypeScript loader. The API suite runs as a separate GitHub Actions job. Its Cucumber JSON report is uploaded as a workflow artifact.
 
 API configuration uses `API_BASE_URL`, `API_TEST_USERNAME`, and `API_TEST_PASSWORD`. The default demo credentials are public Restful Booker sample credentials, not production credentials. Replace them when targeting another API environment.
 
@@ -145,7 +145,7 @@ There is no hosted database configured in this project. The connection settings 
 npm run test:db:demo
 ```
 
-This command is opt-in and should not be used in CI until a dedicated hosted test database and credentials are available.
+This command compiles the demonstration step definitions and is opt-in. It should not be used in CI until a dedicated hosted test database and credentials are available.
 
 ## CI execution
 

@@ -24,8 +24,9 @@
     "report:allure": "allure generate allure-results --clean -o allure-report",
     "report:allure:open": "allure open allure-report",
     "test:accessibility": "playwright test tests/accessibility --project=chromium",
-    "test:api": "cucumber-js --config cucumber.api.cjs",
-    "test:db:demo": "cucumber-js --config cucumber.database.cjs"
+    "test:api": "npm run build:cucumber && cucumber-js --config cucumber.api.cjs",
+    "test:db:demo": "npm run build:cucumber && cucumber-js --config cucumber.database.cjs",
+    "build:cucumber": "tsc -p tsconfig.cucumber.json"
   },
   "keywords": [
     "playwright",
