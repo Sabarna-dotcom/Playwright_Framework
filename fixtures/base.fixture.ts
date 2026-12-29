@@ -1,15 +1,15 @@
-
-import { test as base, expect } from '@playwright/test';
-
+import { test as base, expect, type Page } from '@playwright/test';
 import { HomePage } from '../pages/HomePage';
+import { LoginPage } from '../pages/LoginPage';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
 import { Logger } from '../utils/Logger';
 import { CommonUtils } from '../utils/CommonUtils';
 
 type FrameworkFixtures = {
-  appPage: import('@playwright/test').Page;
+  appPage: Page;
   homePage: HomePage;
+  loginPage: LoginPage;
   header: Header;
   footer: Footer;
   logger: Logger;
@@ -23,28 +23,27 @@ export const test = base.extend<FrameworkFixtures>({
   },
 
   homePage: async ({ appPage }, use) => {
-    const homePage = new HomePage(appPage);
-    await use(homePage);
+    await use(new HomePage(appPage));
+  },
+
+  loginPage: async ({ appPage }, use) => {
+    await use(new LoginPage(appPage));
   },
 
   header: async ({ appPage }, use) => {
-    const header = new Header(appPage);
-    await use(header);
+    await use(new Header(appPage));
   },
 
   footer: async ({ appPage }, use) => {
-    const footer = new Footer(appPage);
-    await use(footer);
+    await use(new Footer(appPage));
   },
 
   logger: async ({}, use) => {
-    const logger = new Logger();
-    await use(logger);
+    await use(new Logger());
   },
 
   commonUtils: async ({ appPage }, use) => {
-    const commonUtils = new CommonUtils(appPage);
-    await use(commonUtils);
+    await use(new CommonUtils(appPage));
   },
 });
 

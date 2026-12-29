@@ -1,11 +1,11 @@
-
 import { faker } from '@faker-js/faker';
+import type { RegistrationData } from '../types/registration.types';
 
 export class TestDataFactory {
-  static generateRegistrationData() {
+  static generateRegistrationData(): RegistrationData {
     return {
       name: faker.person.fullName(),
-      email: `test_${faker.string.uuid()}@example.com`,
+      email: 'test_' + faker.string.uuid() + '@example.com',
       password: faker.internet.password({ length: 12 }),
       firstName: faker.person.firstName(),
       lastName: faker.person.lastName(),
@@ -15,7 +15,7 @@ export class TestDataFactory {
       state: faker.location.state(),
       city: faker.location.city(),
       zipcode: faker.location.zipCode('######'),
-      mobileNumber: faker.string.numeric(10)
+      mobileNumber: faker.string.numeric(10),
     };
   }
 }

@@ -1,4 +1,3 @@
-
 import { test, expect } from '../../fixtures/base.fixture';
 import { HomePage } from '../../pages/HomePage';
 import { LoginPage } from '../../pages/LoginPage';
@@ -10,7 +9,6 @@ interface LoginTestData {
     emailEnv: string;
     passwordEnv: string;
   }[];
-
   invalidLogin: {
     scenario: string;
     email: string;
@@ -19,46 +17,37 @@ interface LoginTestData {
 }
 
 const loginData = TestDataReader.readJSON<LoginTestData>(
-  'test-data/ui/login.json'
+  'test-data/ui/login.json',
 );
 
 test.describe('Login functionality', () => {
   test.beforeEach(async ({ appPage }) => {
-    const homePage = new HomePage(appPage);
-    await homePage.clickSignupLogin();
+    await new HomePage(appPage).clickSignupLogin();
   });
 
-  test('Verify login page is displayed', async ({ appPage }) => {
-    const loginPage = new LoginPage(appPage);
-
+  test('Verify login page is displayed', async ({ loginPage }) => {
     await expect(loginPage.loginHeading).toBeVisible();
   });
 
-  // Positive scenarios
   for (const data of loginData.validLogin) {
-    test(`Verify ${data.scenario}`, async ({ appPage }) => {
-      const loginPage = new LoginPage(appPage);
-
+    test('Verify ' + data.scenario, async ({ loginPage }) => {
       const email = process.env[data.emailEnv];
       const password = process.env[data.passwordEnv];
 
-      if (!email || !password) {
-        throw new Error(`Missing environment variables for ${data.scenario}`);
-      }
+      test.skip(
+        !email || !password,
+        'Set ' + data.emailEnv + ' and ' + data.passwordEnv +
+          ' to execute this authenticated scenario.',
+      );
 
-      await loginPage.login(email, password);
-
+      await loginPage.login(email as string, password as string);
       await expect(loginPage.loggedInAs).toBeVisible();
     });
   }
 
-  // Negative scenarios
   for (const data of loginData.invalidLogin) {
-    test(`Verify ${data.scenario}`, async ({ appPage }) => {
-      const loginPage = new LoginPage(appPage);
-
+    test('Verify ' + data.scenario, async ({ loginPage }) => {
       await loginPage.login(data.email, data.password);
-
       await expect(loginPage.errorMessage).toBeVisible();
     });
   }
