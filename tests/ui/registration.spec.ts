@@ -1,4 +1,3 @@
-
 import { test, expect } from '../../fixtures/base.fixture';
 import { HomePage } from '../../pages/HomePage';
 import { SignupPage } from '../../pages/SignupPage';
@@ -15,17 +14,16 @@ interface RegistrationConfig {
 
 const registrationConfig =
   TestDataReader.readJSON<RegistrationConfig>(
-    'test-data/ui/registration.json'
+    'test-data/ui/registration.json',
   );
 
 test('Register a new user', async ({ appPage }) => {
   const homePage = new HomePage(appPage);
   const signupPage = new SignupPage(appPage);
 
-  const user = TestDataFactory.generateRegistrationData();
+  const user = await TestDataFactory.generateRegistrationData();
 
   await homePage.clickSignupLogin();
-
   await signupPage.enterSignupDetails(user.name, user.email);
 
   await expect(signupPage.accountInformationHeading).toBeVisible();
@@ -39,10 +37,9 @@ test('Register a new user', async ({ appPage }) => {
     state: user.state,
     city: user.city,
     zipcode: user.zipcode,
-    mobileNumber: user.mobileNumber
+    mobileNumber: user.mobileNumber,
   });
 
   await signupPage.createAccount();
-
   await expect(signupPage.accountCreatedHeading).toBeVisible();
 });
